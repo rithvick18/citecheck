@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CiteCheck · Citation auditor</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+<header><strong><svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10 4H4v24h6M22 4h6v24h-6M9 16l5 5 10-11"/></svg>CiteCheck</strong><a id="settings-link" href="#settings">Explanation settings</a></header>
+<main id="audit-screen">
+<h1>Check your references.</h1>
+<p>Find invented DOIs, inconsistent citations and retracted papers. No API key needed.</p>
+<section>
+<div class="bar"><label for="refs">References</label><button id="sample">Try sample references</button></div>
+<textarea id="refs" rows="7" spellcheck="false" aria-describedby="input-guidance" placeholder="Paste references or BibTeX entries. Include a DOI, arXiv ID or title and year."></textarea>
+<div class="bar"><span id="count">0 references</span><button class="primary" id="check" disabled>Check references</button></div>
+<p id="input-guidance" class="input-guidance" role="status">Paste a reference to get started, or try the samples.</p>
+</section>
+<h2 id="status" aria-live="polite">Verdicts</h2>
+<div id="export" class="export" hidden>
+<button id="copy-report">Copy report</button>
+<button id="download-report">Download .md</button>
+<span id="export-status" role="status"></span>
+</div>
+<ol id="results"><li>Each reference will appear here with its supporting records.</li></ol>
+<details id="settings"><summary>Optional AI explanations <span class="key-status" id="key-summary"></span></summary>
+<p>Choose Explain verdict to send the result’s bibliography evidence to the selected provider. The key stays in this tab until you clear it or reload.</p>
+<form id="config">
+<label>Provider<select id="provider"></select></label>
+<details id="advanced-settings">
+<summary>Advanced settings</summary>
+<div class="advanced-fields">
+<label>Base URL<input id="base-url" type="url" autocomplete="off" spellcheck="false" required></label>
+<label>Model<input id="model" autocomplete="off" spellcheck="false" required></label>
+</div>
+</details>
+<div class="key-field">
+<div class="key-caption"><label for="key">API key</label><span class="key-status" id="key-entered" role="status"></span></div>
+<input type="password" id="key" autocomplete="off" spellcheck="false">
+</div>
+<button type="button" id="clear-key">Clear key</button>
+</form></details>
+</main>
+<dialog id="external-consent" aria-labelledby="consent-heading" aria-describedby="consent-destination">
+<h2 id="consent-heading" tabindex="-1" autofocus></h2>
+<p id="consent-destination"></p>
+<label class="consent-choice"><input type="checkbox" id="remember-consent"> <span id="remember-label"></span></label>
+<div class="consent-actions"><button type="button" id="consent-cancel">Cancel</button><button type="button" class="primary" id="consent-allow">Continue</button></div>
+</dialog>
+<script type="module" src="./site.js"></script>
+</html>

@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "CiteCheck"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

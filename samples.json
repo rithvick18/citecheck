@@ -1,0 +1,167 @@
+{
+  "Kucsko et al. (2013). Nanometre-scale thermometry in a living cell. Nature. doi:10.1038/nature12373": [
+    {
+      "source": "Crossref",
+      "status": "Found",
+      "title": "Nanometre-scale thermometry in a living cell",
+      "year": 2013,
+      "author": "Kucsko",
+      "venue": "Nature",
+      "preprint": false,
+      "retracted": false
+    },
+    {
+      "source": "OpenAlex",
+      "status": "Found",
+      "title": "Nanometre-scale thermometry in a living cell",
+      "year": 2013,
+      "author": "Kucsko",
+      "venue": "Nature",
+      "citations": 2265,
+      "access": "green",
+      "retracted": false,
+      "preprint": false,
+      "doi": "https://doi.org/10.1038/nature12373"
+    },
+    {
+      "source": "Europe PMC",
+      "status": "Found",
+      "title": "Nanometre-scale thermometry in a living cell",
+      "year": 2013,
+      "author": "Kucsko",
+      "venue": "Nature",
+      "retracted": false
+    },
+    {
+      "source": "Semantic Scholar",
+      "status": "Found",
+      "title": "Nanometer scale thermometry in a living cell",
+      "year": 2013,
+      "venue": "Nature",
+      "doi": "10.1038/nature12373",
+      "preprint": false,
+      "retracted": false
+    }
+  ],
+  "Miller, S. L. (1953). A Production of Amino Acids Under Possible Primitive Earth Conditions. Science. doi:10.1038/171737a0": [
+    {
+      "source": "Crossref",
+      "status": "Found",
+      "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+      "year": 1953,
+      "author": "WATSON",
+      "venue": "Nature",
+      "preprint": false,
+      "retracted": false
+    },
+    {
+      "source": "OpenAlex",
+      "status": "Found",
+      "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+      "year": 1953,
+      "author": "Watson",
+      "venue": "Nature",
+      "citations": 20080,
+      "access": "closed",
+      "retracted": false,
+      "preprint": false,
+      "doi": "https://doi.org/10.1038/171737a0"
+    },
+    {
+      "source": "Europe PMC",
+      "status": "Found",
+      "title": "Molecular structure of nucleic acids; a structure for deoxyribose nucleic acid",
+      "year": 1953,
+      "author": "WATSON",
+      "venue": "Nature",
+      "retracted": false
+    },
+    {
+      "source": "Semantic Scholar",
+      "status": "Found",
+      "title": "Molecular Structure of Nucleic Acids: A Structure for Deoxyribose Nucleic Acid",
+      "year": 1953,
+      "venue": "Nature",
+      "doi": "10.1038/171737a0",
+      "preprint": false,
+      "retracted": false
+    }
+  ],
+  "Patel (2021). Quantum clocks in freshwater algae. doi:10.9999/fake.doi.12345": [
+    {
+      "source": "Crossref",
+      "status": "Not found"
+    },
+    {
+      "source": "OpenAlex",
+      "status": "Not found"
+    },
+    {
+      "source": "Europe PMC",
+      "status": "Not found"
+    },
+    {
+      "source": "Semantic Scholar",
+      "status": "Not found"
+    }
+  ],
+  "Wakefield et al. (1998). Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children. The Lancet. doi:10.1016/S0140-6736(97)11096-0": [
+    {
+      "source": "Crossref",
+      "status": "Found",
+      "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+      "year": 1998,
+      "author": "Wakefield",
+      "venue": "The Lancet",
+      "preprint": false,
+      "retracted": true
+    },
+    {
+      "source": "OpenAlex",
+      "status": "Found",
+      "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+      "year": 1998,
+      "author": "Wakefield",
+      "venue": "The Lancet",
+      "citations": 3637,
+      "access": "closed",
+      "retracted": true,
+      "preprint": false,
+      "doi": "https://doi.org/10.1016/s0140-6736(97)11096-0"
+    },
+    {
+      "source": "Europe PMC",
+      "status": "Found",
+      "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+      "year": 1998,
+      "author": "Wakefield",
+      "venue": "Lancet",
+      "retracted": true
+    },
+    {
+      "source": "Semantic Scholar",
+      "status": "Found",
+      "title": "Ileal-lymphoid-nodular hyperplasia, non-specific colitis, and pervasive developmental disorder in children",
+      "year": 1998,
+      "venue": "The Lancet",
+      "doi": "10.1016/S0140-6736(97)11096-0",
+      "preprint": false,
+      "retracted": false
+    }
+  ],
+  "OpenAI (2023). GPT-4 Technical Report. Journal of Machine Learning Research. arXiv:2303.08774": [
+    {
+      "source": "OpenAlex",
+      "status": "Found",
+      "title": "GPT-4 Technical Report",
+      "year": 2023,
+      "author": "OpenAI",
+      "venue": "arXiv",
+      "citations": 59880,
+      "access": "green",
+      "retracted": false,
+      "preprint": true,
+      "doi": "https://doi.org/10.48550/arxiv.2303.08774"
+    }
+  ]
+}
