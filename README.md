@@ -1,9 +1,16 @@
 # CiteCheck
 
-CiteCheck is a static, client-side academic reference verifier built on the Cognizant `agentic-web` runtime. Paste individual citations, numbered bibliographies, or BibTeX entries (or try the built-in samples) to check DOIs, arXiv IDs, journal titles, and books directly from the browser with no API key required.
+CiteCheck is a static, client-side academic reference verifier built on the Cognizant `agentic-web` runtime. Paste individual citations, numbered bibliographies, or BibTeX entries, upload a `.docx`, `.pdf`, `.txt`, `.md`, or `.bib` document, or try the built-in samples to check DOIs, arXiv IDs, journal titles, and books directly from the browser with no API key required.
 
 ## What it does
 
+- **Uploads documents locally** (`extract.js`) via drag-and-drop or the file picker beside the paste box (`.docx`, `.pdf`, `.txt`, `.md`, and `.bib`, up to **20 MB**; pasting remains available as a fallback):
+  - **`.docx`:** parsed with a hand-rolled pure-JS ZIP/XML reader (using `DecompressionStream("deflate-raw")`, with a 50 MB decompression cap) that preserves hyperlink targets (so DOI links survive) and footnotes/endnotes while skipping tracked deletions.
+  - **`.pdf`:** dynamically imports pinned `pdfjs-dist@4.10.38` from the jsDelivr CDN (`pdf.min.mjs` and `pdf.worker.min.mjs`) only when a PDF is uploaded — no CDN request is made on page load. Applies best-effort two-column ordering, de-hyphenation, ligature expansion, and link annotation extraction.
+  - **`.txt`, `.md`, and `.bib`:** read directly in the browser.
+- **Detects reference sections with review-first flow:** detects standalone `References`, `Bibliography`, `Works Cited`, `Literature Cited`, and `References and Notes` headings (keeping `.bib` files verbatim) and stops before trailing sections such as `Appendix` or `Acknowledgments`. If no heading is found, it falls back to deduplicated DOI/arXiv IDs scanned from the full document with a warning. Extracted references populate the editable references box with a `Found N reference(s) in <file>` count for review before checking; unsupported, oversized (>20 MB), corrupt, or encrypted files show an inline error and leave the paste box untouched.
+- **Optional in-text cross-check:** when an uploaded document includes body text, displays a separate `In-text cross-check` section below the verdicts for conservative author-year and numbered (`[1]`, `[2, 4-6]`) citation checks (missing or uncited entries). Cross-check results are kept separate from deterministic verdicts and exported Markdown reports.
+- **Document privacy:** uploaded documents are parsed entirely in the browser and never leave your device. Loading `pdf.js` for a PDF does not send document content; only the extracted DOIs, arXiv IDs, or titles are sent to bibliographic indexes after you click **Check references** and approve.
 - **Parses citations deterministically** (`parse`) from plain text, numbered lists, Markdown links, ACS-style entries, and BibTeX (extracting DOI, arXiv ID, title, first author, year, and book flag).
 - **Checks public bibliographic indexes** (`lookup`) directly from the browser using `credentials: "omit"` and `referrerPolicy: "no-referrer"`:
   - **DOI lookups:** Crossref, OpenAlex, Europe PMC, and Semantic Scholar (plus optional Unpaywall open-access lookup when configured).
@@ -39,7 +46,7 @@ Open `http://127.0.0.1:8080/` in your browser.
 Requires Node.js 22 or newer:
 
 ```sh
-# Run unit and regression tests
+# Run unit and regression tests (including extract.test.mjs)
 node --test *.test.mjs
 
 # Validate the Cognizant agent network and action bridge (with agentic-web cloned alongside this repo)
@@ -81,7 +88,8 @@ External agent sites can load `bridge/action-bridge.html` in a hidden iframe. Th
 ## Layout
 
 ```text
-index.html, styles.css, site.js   Browser UI, consent dialogs, and Markdown export
+index.html, styles.css, site.js   Browser UI, upload review flow, consent dialogs, and Markdown export
+extract.js                        Client-side document extraction, reference detection, and cross-check
 script.js, bibliography.js        Citation parsing, source lookups, and verdict rules
 providers.js                      Optional BYOK explanation providers
 audit.js                          Deterministic routing runner over runtime/engine.js

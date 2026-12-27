@@ -1,11 +1,18 @@
 import {explain, providers, providerUrl} from "./providers.js";
 import {audit} from "./audit.js";
 import {splitBibliography} from "./bibliography.js";
+import {extractDocument, MAX_FILE_BYTES, SUPPORTED_EXTENSIONS} from "./extract.js";
 import {samples,EMAIL,unpaywallEnabled} from "./script.js";
 let reportResults=[];
 let approvedProvider=null;
 let approvedSources=false;
 let pendingConsent=null;
+let uploadMeta=null;
+let lastCrossCheck=null;
+let isChecking=false;
+let isReadingFile=false;
+let activeReadId=0;
+let dragDepth=0;
 const $=id=>document.getElementById(id);
 function resetProviderConsent(){
   approvedProvider=null;
@@ -47,8 +54,98 @@ function add(parent,tag,text=""){
   parent.append(el);
   return el;
 }
+function setBanner(id,text,tone=""){
+  const el=$(id);
+  el.textContent=text;
+  el.hidden=!text;
+  if (id==="upload-status") {
+    el.className=tone ? "upload-status is-"+tone : "upload-status";
+  }
+}
+function setUploadDisabled(disabled){
+  $("doc-file").disabled=disabled;
+  $("drop-zone").classList.toggle("is-disabled",disabled);
+}
+function formatRefCount(n){
+  return n+" reference"+(n===1?"":"s");
+}
+function renderCrossCheck(crossCheck,{edited=false}={}){
+  const section=$("cross-check");
+  const summary=$("cross-check-summary");
+  const body=$("cross-check-body");
+  body.replaceChildren();
+  const missing=crossCheck?.missingInRefs||[];
+  const uncited=crossCheck?.uncitedRefs||[];
+  const citedCount=crossCheck?.citedCount||0;
+  if (!crossCheck || (missing.length===0 && uncited.length===0 && citedCount===0)) {
+    summary.textContent="";
+    section.hidden=true;
+    return;
+  }
+  const styleLabel=crossCheck.style==="author-year" ? "Author–year citations"
+    : crossCheck.style==="numbered" ? "Numbered citations"
+    : crossCheck.style==="mixed" ? "Mixed citation styles" : "";
+  if (missing.length===0 && uncited.length===0) {
+    summary.textContent="All "+citedCount+" cited "+(citedCount===1?"entry matches":"entries match")+" the reference list."+(styleLabel?" ("+styleLabel+".)":"");
+  } else {
+    const parts=[];
+    if (citedCount>0) parts.push("Checked "+citedCount+" cited "+(citedCount===1?"entry":"entries")+" in the document body.");
+    if (styleLabel) parts.push(styleLabel+".");
+    parts.push("Separate from source verification verdicts above.");
+    summary.textContent=parts.join(" ");
+  }
+  if (missing.length>0) {
+    const group=add(body,"div");
+    group.className="cross-check-group";
+    add(group,"h3","In-text citations with no matching reference ("+missing.length+")");
+    const list=add(group,"ul");
+    list.className="cross-check-chips";
+    for (const item of missing) add(list,"li",item);
+  }
+  if (uncited.length>0) {
+    const group=add(body,"div");
+    group.className="cross-check-group";
+    add(group,"h3","Reference entries never cited in text ("+uncited.length+")");
+    const list=add(group,"ul");
+    list.className="cross-check-list";
+    for (const item of uncited) {
+      const label=item.label && item.label!=="["+item.index+"]"
+        ? "#"+item.index+" — "+item.label
+        : item.label || "#"+item.index;
+      add(list,"li",label);
+    }
+  }
+  if (edited) {
+    const note=add(body,"p","Based on the uploaded document before manual edits.");
+    note.className="cross-check-note";
+  }
+  section.hidden=false;
+}
+function clearUploadState(){
+  activeReadId++;
+  isReadingFile=false;
+  uploadMeta=null;
+  lastCrossCheck=null;
+  setUploadDisabled(isChecking);
+  setBanner("upload-status","");
+  setBanner("upload-warning","");
+  setBanner("upload-error","");
+  renderCrossCheck(null);
+}
+function handleRefsEdited(){
+  const n=lines().length;
+  update();
+  if (!uploadMeta) return;
+  if (n===0 && !$("refs").value.trim()) {
+    clearUploadState();
+    return;
+  }
+  uploadMeta.edited=true;
+  setBanner("upload-status","Edited · "+formatRefCount(n),"edited");
+  if (lastCrossCheck) renderCrossCheck(lastCrossCheck,{edited:true});
+}
 function showInputGuidance(n){
-  $("count").textContent=n+" reference"+(n===1?"":"s");
+  $("count").textContent=formatRefCount(n);
   const message=n===0 ? "Paste a reference to get started, or try the samples."
     : n>=200 ? "This list may take a while. CiteCheck queues the references and shows progress as they finish." : "";
   const guidance=$("input-guidance");
@@ -57,9 +154,102 @@ function showInputGuidance(n){
 function update(){
   const n=lines().length;
   showInputGuidance(n);
-  $("check").disabled=!n;
+  $("check").disabled=!n || isChecking;
 }
-$("refs").oninput=update;
+$("doc-file").accept=SUPPORTED_EXTENSIONS.join(",");
+$("upload-formats").textContent=SUPPORTED_EXTENSIONS.join(", ")+" · Up to "+Math.round(MAX_FILE_BYTES/(1024*1024))+" MB";
+async function processUploadedFile(file,totalSelected=1){
+  if (!file || isChecking || isReadingFile) return;
+  const readId=++activeReadId;
+  const prevStatus=$("upload-status").textContent;
+  const prevStatusClass=$("upload-status").className;
+  const prevStatusHidden=$("upload-status").hidden;
+  const prevWarning=$("upload-warning").textContent;
+  const extraFilesNote=totalSelected>1 ? "Only the first file was read ("+totalSelected+" selected)." : "";
+  isReadingFile=true;
+  setUploadDisabled(true);
+  setBanner("upload-error","");
+  setBanner("upload-warning","");
+  setBanner("upload-status","Reading "+file.name+"…","reading");
+  try {
+    const result=await extractDocument(file);
+    if (readId!==activeReadId) return;
+    $("refs").value=result.referencesText;
+    update();
+    const n=result.references.length;
+    uploadMeta={fileName:result.fileName,edited:false};
+    lastCrossCheck=result.crossCheck||null;
+    if (n>0) {
+      setBanner("upload-status","Found "+formatRefCount(n)+" in "+result.fileName);
+      setBanner("upload-warning",[result.warning,extraFilesNote].filter(Boolean).join(" "));
+    } else {
+      setBanner("upload-status","");
+      setBanner("upload-warning",[result.warning || "No references found in "+result.fileName+".",extraFilesNote].filter(Boolean).join(" "));
+    }
+    renderCrossCheck(lastCrossCheck);
+  } catch (error) {
+    if (readId!==activeReadId) return;
+    $("upload-status").textContent=prevStatus;
+    $("upload-status").className=prevStatusClass;
+    $("upload-status").hidden=prevStatusHidden;
+    setBanner("upload-warning",prevWarning);
+    setBanner("upload-error",error?.message || "Could not read "+file.name+".");
+  } finally {
+    if (readId===activeReadId) {
+      isReadingFile=false;
+      setUploadDisabled(isChecking);
+    }
+    $("doc-file").value="";
+  }
+}
+$("doc-file").addEventListener("change",event=>{
+  const files=event.currentTarget.files;
+  if (files?.length) processUploadedFile(files[0],files.length);
+});
+const hasDraggedFiles=event=>Array.from(event.dataTransfer?.types||[]).includes("Files");
+const dropZone=$("drop-zone");
+dropZone.addEventListener("dragenter",event=>{
+  if (!hasDraggedFiles(event)) return;
+  event.preventDefault();
+  dragDepth++;
+  if (!isChecking && !isReadingFile) dropZone.classList.add("is-dragover");
+});
+dropZone.addEventListener("dragover",event=>{
+  if (!hasDraggedFiles(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect=(isChecking || isReadingFile) ? "none" : "copy";
+});
+dropZone.addEventListener("dragleave",event=>{
+  if (!hasDraggedFiles(event)) return;
+  dragDepth=Math.max(0,dragDepth-1);
+  if (dragDepth===0) dropZone.classList.remove("is-dragover");
+});
+dropZone.addEventListener("drop",event=>{
+  if (!hasDraggedFiles(event)) return;
+  event.preventDefault();
+  dragDepth=0;
+  dropZone.classList.remove("is-dragover");
+  const files=event.dataTransfer?.files;
+  if (files?.length && !isChecking && !isReadingFile) {
+    processUploadedFile(files[0],files.length);
+  }
+});
+window.addEventListener("dragover",event=>{
+  if (hasDraggedFiles(event)) event.preventDefault();
+});
+window.addEventListener("drop",event=>{
+  if (!hasDraggedFiles(event)) return;
+  event.preventDefault();
+  dragDepth=0;
+  dropZone.classList.remove("is-dragover");
+});
+window.addEventListener("dragleave",event=>{
+  if (!event.relatedTarget) {
+    dragDepth=0;
+    dropZone.classList.remove("is-dragover");
+  }
+});
+$("refs").oninput=handleRefsEdited;
 $("refs").addEventListener("paste",event=>{
   const plain=event.clipboardData?.getData("text/plain");
   const html=event.clipboardData?.getData("text/html");
@@ -79,7 +269,7 @@ $("refs").addEventListener("paste",event=>{
   event.preventDefault();
   const box=event.currentTarget;
   box.setRangeText(expanded,box.selectionStart,box.selectionEnd,"end");
-  update();
+  handleRefsEdited();
 });
 $("sample").onclick=()=>startAudit(true,$("sample"));
 $("check").onclick=()=>startAudit(false,$("check"));
@@ -126,14 +316,19 @@ async function startAudit(sample,trigger){
     if (!allowed) return;
     approvedSources=remembered;
   }
-  if (sample) $("refs").value=samples.join("\n");
+  if (sample) {
+    clearUploadState();
+    $("refs").value=samples.join("\n");
+  }
   await run(sample);
 }
 
 async function run(sample=false){
   const batch=lines();
+  isChecking=true;
   showInputGuidance(batch.length);
   $("sample").disabled=$("check").disabled=$("refs").disabled=true;
+  setUploadDisabled(true);
   $("export").hidden=true;
   $("export-status").textContent="";
   reportResults=new Array(batch.length);
@@ -167,7 +362,9 @@ async function run(sample=false){
     }
   }
   await Promise.all(Array.from({length:5},worker));
+  isChecking=false;
   $("sample").disabled=$("refs").disabled=false;
+  setUploadDisabled(isReadingFile);
   $("export").hidden=false;
   update();
 }

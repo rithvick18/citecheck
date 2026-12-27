@@ -11,7 +11,26 @@
 <p>Find invented DOIs, inconsistent citations and retracted papers. No API key needed.</p>
 <section>
 <div class="bar"><label for="refs">References</label><button id="sample">Try sample references</button></div>
+<div class="input-grid">
+<div class="paste-pane">
 <textarea id="refs" rows="7" spellcheck="false" aria-describedby="input-guidance" placeholder="Paste references or BibTeX entries. Include a DOI, arXiv ID or title and year."></textarea>
+</div>
+<div class="upload-pane">
+<div id="drop-zone" class="drop-zone">
+<svg class="upload-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+<p class="drop-hint">Drop a document here, or</p>
+<input type="file" id="doc-file" class="sr-only" accept=".docx,.pdf,.txt,.md,.bib" aria-describedby="upload-formats upload-privacy">
+<label for="doc-file" class="file-picker">Choose a file</label>
+<p id="upload-formats" class="upload-formats">.docx, .pdf, .txt, .md, .bib · Up to 20 MB</p>
+</div>
+<p id="upload-privacy" class="upload-privacy">Parsed locally in your browser — your document never leaves your device. PDFs load pdf.js only when uploaded, without sending document content. Only DOIs, arXiv IDs or titles are sent when you click Check references and approve.</p>
+</div>
+</div>
+<div class="upload-feedback">
+<p id="upload-status" class="upload-status" role="status" hidden></p>
+<p id="upload-warning" class="upload-warning" role="status" hidden></p>
+<p id="upload-error" class="upload-error" role="alert" hidden></p>
+</div>
 <div class="bar"><span id="count">0 references</span><button class="primary" id="check" disabled>Check references</button></div>
 <p id="input-guidance" class="input-guidance" role="status">Paste a reference to get started, or try the samples.</p>
 </section>
@@ -22,6 +41,11 @@
 <span id="export-status" role="status"></span>
 </div>
 <ol id="results"><li>Each reference will appear here with its supporting records.</li></ol>
+<section id="cross-check" class="cross-check" aria-labelledby="cross-check-heading" hidden>
+<h2 id="cross-check-heading">In-text cross-check</h2>
+<p id="cross-check-summary" class="cross-check-summary"></p>
+<div id="cross-check-body" class="cross-check-body"></div>
+</section>
 <details id="settings"><summary>Optional AI explanations <span class="key-status" id="key-summary"></span></summary>
 <p>Choose Explain verdict to send the result’s bibliography evidence to the selected provider. The key stays in this tab until you clear it or reload.</p>
 <form id="config">
