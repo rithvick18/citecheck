@@ -641,3 +641,23 @@ test("extractInTextCrossCheck expands numbered ranges and skips non-citation fal
   const none = extractInTextCrossCheck("Published in (2020). See Eq. (1), Section 2, Table (2021), and January (2020).", refs);
   assert.deepEqual(none, { style: "none", missingInRefs: [], uncitedRefs: [], citedCount: 0 });
 });
+
+test("extractInTextCrossCheck matches hyphenated and apostrophized second surnames via normalized fallback", () => {
+  const refs = [
+    "Smith, J., M. García-López, & K. Jones (2020). Hyphenated author study. doi:10.1/h1",
+    "Brown, A., B. O'Brien, & C. Lee (2021). Apostrophe author study. doi:10.1/h2",
+  ];
+  const body = [
+    "Matched (Smith & Garcia-Lopez, 2020; Brown & O'Brien, 2021).",
+    "Unmatched (Smith & Garcia-Smith, 2020; Brown & O'Connor, 2021; Smith & Miller, 2020).",
+  ].join(" ");
+  const cc = extractInTextCrossCheck(body, refs);
+  assert.equal(cc.style, "author-year");
+  assert.equal(cc.citedCount, 2);
+  assert.deepEqual(cc.uncitedRefs, []);
+  assert.deepEqual(cc.missingInRefs, [
+    "Smith & Garcia-Smith, 2020",
+    "Brown & O'Connor, 2021",
+    "Smith & Miller, 2020",
+  ]);
+});

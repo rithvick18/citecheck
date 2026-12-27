@@ -9,7 +9,7 @@ CiteCheck is a static, client-side academic reference verifier built on the Cogn
   - **`.pdf`:** dynamically imports pinned `pdfjs-dist@4.10.38` from the jsDelivr CDN (`pdf.min.mjs` and `pdf.worker.min.mjs`) only when a PDF is uploaded — no CDN request is made on page load. Applies best-effort two-column ordering, de-hyphenation, ligature expansion, and link annotation extraction.
   - **`.txt`, `.md`, and `.bib`:** read directly in the browser.
 - **Detects reference sections with review-first flow:** detects standalone `References`, `Bibliography`, `Works Cited`, `Literature Cited`, and `References and Notes` headings (keeping `.bib` files verbatim) and stops before trailing sections such as `Appendix` or `Acknowledgments`. If no heading is found, it falls back to deduplicated DOI/arXiv IDs scanned from the full document with a warning. Extracted references populate the editable references box with a `Found N reference(s) in <file>` count for review before checking; unsupported, oversized (>20 MB), corrupt, or encrypted files show an inline error and leave the paste box untouched.
-- **Optional in-text cross-check:** when an uploaded document includes body text, displays a separate `In-text cross-check` section below the verdicts for conservative author-year and numbered (`[1]`, `[2, 4-6]`) citation checks (missing or uncited entries). Cross-check results are kept separate from deterministic verdicts and exported Markdown reports.
+- **Optional in-text cross-check:** when an uploaded document detects a reference section by heading (`detectionMode === "heading"`, not the `fallback-ids` scan) and includes body text, displays a separate `In-text cross-check` section below the verdicts for conservative author-year and numbered (`[1]`, `[2, 4-6]`) citation checks (missing or uncited entries). Cross-check results are kept separate from deterministic verdicts and exported Markdown reports.
 - **Document privacy:** uploaded documents are parsed entirely in the browser and never leave your device. Loading `pdf.js` for a PDF does not send document content; only the extracted DOIs, arXiv IDs, or titles are sent to bibliographic indexes after you click **Check references** and approve.
 - **Parses citations deterministically** (`parse`) from plain text, numbered lists, Markdown links, ACS-style entries, and BibTeX (extracting DOI, arXiv ID, title, first author, year, and book flag).
 - **Checks public bibliographic indexes** (`lookup`) directly from the browser using `credentials: "omit"` and `referrerPolicy: "no-referrer"`:
@@ -23,8 +23,9 @@ CiteCheck is a static, client-side academic reference verifier built on the Cogn
   - `Preprint only` — matched record is a preprint with no confirmed journal publication.
   - `Not found anywhere` — every queried index returned not found (HTTP 404 or an empty HTTP 200 response with no record for a DOI lookup).
   - `Insufficient evidence` — at least one source was unavailable (timeout, 429, 5xx, network or malformed response), or a DOI-free title search had no matches.
-- **Exports Markdown reports** (`Copy report` / `Download .md`) with client-side redaction for keys, emails, and phone numbers.
+- **Exports Markdown reports** (`Copy report` / `Download .md`) with client-side redaction for the active key, common key prefixes (`AIza`, `AQ.`, `sk-`, `gsk_`, `otk_`, `hf_`), emails, and phone numbers.
 - **Optional AI explanations (BYOK):** After a verdict is computed, visitors may optionally supply their own API key (Gemini, OpenAI, OpenRouter, Otari, Groq, or a custom OpenAI-compatible URL) to generate a plain-language explanation of the fixed verdict. Keys stay in the current tab until cleared or reloaded and are only sent after explicit confirmation.
+- **Optional agent chat (BYOK):** Below the settings section, **Optional agent chat (BYOK)** (`#agent-chat`, `#agent-chat-root`, error banner `#agent-chat-error`) mounts the vendored reference runtime (`runtime/index.js` `boot` / `mountApp` via `agent-chat.js`). Visitors can optionally enter or connect their own API key (Otari US/EU, OpenRouter, Google AI Studio/Gemini, Groq, OpenAI, or Anthropic) to run the published CiteCheck multi-agent network (`CiteCheck.network.json`) directly in the browser. Keys go straight from the browser to the chosen provider or router — never to a CiteCheck server — and this optional chat is completely separate from and never changes the zero-key deterministic verdicts above.
 - **Unpaywall placeholder:** `EMAIL` in `script.js` intentionally stays `"YOUR_EMAIL"`, keeping Unpaywall disabled unless a deployer explicitly supplies a contact address.
 
 ## Run locally
@@ -93,6 +94,7 @@ extract.js                        Client-side document extraction, reference det
 script.js, bibliography.js        Citation parsing, source lookups, and verdict rules
 providers.js                      Optional BYOK explanation providers
 audit.js                          Deterministic routing runner over runtime/engine.js
+agent-chat.js                     Optional BYOK agent chat mount (runtime/index.js)
 site-actions.js                   Local-only page action registrations
 bridge/                           Cross-origin action bridge and bridge-actions.js
 samples.json                      Built-in sample evidence (opt-in reference records)
@@ -107,4 +109,6 @@ runtime/                          Cognizant agentic-web runtime (subpath-patched
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+- **CiteCheck original code:** MIT — see [LICENSE](LICENSE).
+- **Vendored `runtime/`:** Apache License 2.0 — see [runtime/LICENSE.txt](runtime/LICENSE.txt), copied from [`cognizant-ai-labs/agentic-web`](https://github.com/cognizant-ai-labs/agentic-web) / [`cognizant-ai-lab/nsdeploy`](https://github.com/cognizant-ai-lab/nsdeploy). CiteCheck's subpath-relative modifications for GitHub Pages are documented in the header notices at the top of [`runtime/engine.js`](runtime/engine.js) and [`runtime/index.js`](runtime/index.js) (Apache-2.0 §4(b)).
+- **Runtime PDF dependency:** `pdfjs-dist@4.10.38` (Apache-2.0), loaded dynamically from the jsDelivr CDN (`cdn.jsdelivr.net`) only when a user uploads a `.pdf`. No CDN request is made on page load, and PDF upload depends on CDN availability.

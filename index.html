@@ -63,6 +63,21 @@
 </div>
 <button type="button" id="clear-key">Clear key</button>
 </form></details>
+<section id="agent-chat" class="agent-chat-section" aria-labelledby="agent-chat-heading">
+<div class="agent-chat-intro">
+<h2 id="agent-chat-heading">Optional agent chat (BYOK)</h2>
+<p class="agent-chat-note">Bring your own API key to run the published CiteCheck multi-agent network directly in your browser. Keys go straight from your browser to your chosen provider or router — never to a CiteCheck server — and this chat never changes the deterministic verdicts above.</p>
+</div>
+<div id="agent-chat-root" class="agent-chat-root">
+<div data-ns-slot="header"></div>
+<div class="agent-chat-layout">
+<div data-ns-slot="chat"></div>
+<div data-ns-slot="agents"></div>
+</div>
+<div data-ns-slot="settings"></div>
+</div>
+<p id="agent-chat-error" class="upload-error" role="alert" hidden></p>
+</section>
 </main>
 <dialog id="external-consent" aria-labelledby="consent-heading" aria-describedby="consent-destination">
 <h2 id="consent-heading" tabindex="-1" autofocus></h2>
@@ -71,4 +86,5 @@
 <div class="consent-actions"><button type="button" id="consent-cancel">Cancel</button><button type="button" class="primary" id="consent-allow">Continue</button></div>
 </dialog>
 <script type="module" src="./site.js"></script>
+<script type="module" src="./agent-chat.js"></script>
 </html>

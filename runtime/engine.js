@@ -1,4 +1,10 @@
 // Changed by agentic-web. See README.md in this folder for what changed.
+// Modified by CiteCheck (2026-12-27) under Apache-2.0 §4(b) for subpath-relative
+// asset resolution on GitHub Pages (no behavior change outside URL resolution):
+//   - constructor (upstream L115): default sandboxWorkerUrl changed from
+//     "/runtime/sandbox-worker.js" to new URL("./sandbox-worker.js", import.meta.url).href.
+//   - _loadPublishedLinks (upstream L303): resolveUrl(base, "/links.json") -> "links.json".
+//   - _persistLink (upstream L329): resolveUrl(base, "/_nsdeploy/links") -> "_nsdeploy/links".
 // engine.js — top-level orchestration: load a published network from an origin,
 // compile it (HOCON -> filter chain -> validate -> AgentNetwork), and run it. Owns
 // the intrinsics (LLM client, sandbox, trace) and implements resolveRemote, the

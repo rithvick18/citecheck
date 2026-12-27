@@ -440,7 +440,7 @@ function markdownReport() {
   const redact=value=>{
     let text=String(value);
     if(key) text=text.replaceAll(key,"[redacted]");
-    return text.replace(/\b(?:AIza[\w-]{20,}|AQ\.[\w.-]{20,})\b/g,"[key redacted]")
+    return text.replace(/\b(?:AIza[\w-]{20,}|AQ\.[\w.-]{20,}|sk-[\w-]{20,}|gsk_[\w-]{20,}|otk_[\w-]{20,}|hf_[\w-]{20,})\b/g,"[key redacted]")
       .replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,"[email redacted]")
       .replace(/(?:\+\d{1,3}[\s.-]?)?\(\d{3}\)\s*\d{3}[-.\s]\d{4}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/g,"[phone redacted]");
   };

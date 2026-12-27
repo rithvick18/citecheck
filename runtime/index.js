@@ -1,5 +1,9 @@
 // index.js — public entry point for the neuro-san-web runtime.
 // Changed by agentic-web. See README.md in this folder for what changed.
+// Modified by CiteCheck (2026-12-27) under Apache-2.0 §4(b) for subpath-relative
+// asset resolution on GitHub Pages (no behavior change outside URL resolution):
+//   - boot() (upstream L57): default sandboxWorkerUrl changed from
+//     "/runtime/sandbox-worker.js" to new URL("./sandbox-worker.js", import.meta.url).href.
 //
 // A business's index.html imports `boot` and points it at its origin. boot loads
 // the origin's published network, compiles it, mounts the themeable UI, and is

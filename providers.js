@@ -45,7 +45,10 @@ export async function explain({provider, base, key, model}, result) {
       signal:AbortSignal.timeout(30000), body:JSON.stringify(body)
     });
   } catch (error) {
-    if (error.name==="TimeoutError") throw new Error(label+" took too long to respond.");
+    if (error?.name==="TimeoutError") throw new Error(label+" took too long to respond.");
+    if (gemini || provider==="openrouter" || ["generativelanguage.googleapis.com","openrouter.ai"].includes(url.hostname)) {
+      throw new Error("Could not reach "+label+" from the browser. Check your network connection or CORS/endpoint settings and try again.");
+    }
     throw new Error(label+" can’t be called directly from the browser. Try Gemini or OpenRouter.");
   }
   const payload = await response.json().catch(()=>null);

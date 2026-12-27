@@ -1825,9 +1825,10 @@ function matchesAuthorYearRef(cite, ref) {
 
   // For two-author citations, check the second surname when the reference lists multiple authors.
   if (cite.secondKey && !cite.isEtAl && !ref.hasEtAl && ref.authorCount >= 2) {
+    const secondNorm = normalizeKey(cite.surnames[1]);
     const secondMatch =
       ref.surnameKeys.includes(cite.secondKey) ||
-      new RegExp(`\\b${escapeRegex(cite.secondKey)}\\b`).test(ref.beforeNorm);
+      new RegExp(`\\b${escapeRegex(secondNorm)}\\b`).test(ref.beforeNorm);
     if (!secondMatch) return false;
   }
   return true;
